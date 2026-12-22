@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -48,7 +47,6 @@ button {
   justify-content: center;
   overflow: hidden;
   isolation: isolate;
-
   background:
     radial-gradient(ellipse at 50% 45%, #512238 0%, transparent 48%),
     radial-gradient(ellipse at 15% 90%, #291020, transparent 55%),
@@ -95,33 +93,10 @@ button {
   z-index: 3;
 }
 
-.corner.tl {
-  top: 30px;
-  left: 30px;
-  border-top: 1px solid;
-  border-left: 1px solid;
-}
-
-.corner.tr {
-  top: 30px;
-  right: 30px;
-  border-top: 1px solid;
-  border-right: 1px solid;
-}
-
-.corner.bl {
-  bottom: 30px;
-  left: 30px;
-  border-bottom: 1px solid;
-  border-left: 1px solid;
-}
-
-.corner.br {
-  bottom: 30px;
-  right: 30px;
-  border-bottom: 1px solid;
-  border-right: 1px solid;
-}
+.corner.tl { top: 30px; left: 30px; border-top: 1px solid; border-left: 1px solid; }
+.corner.tr { top: 30px; right: 30px; border-top: 1px solid; border-right: 1px solid; }
+.corner.bl { bottom: 30px; left: 30px; border-bottom: 1px solid; border-left: 1px solid; }
+.corner.br { bottom: 30px; right: 30px; border-bottom: 1px solid; border-right: 1px solid; }
 
 /* Верхний заголовок */
 
@@ -143,8 +118,7 @@ button {
 }
 
 .intro h1 {
-  font: italic 500 clamp(36px,7vw,65px)
-        'Cormorant Garamond',serif;
+  font: italic 500 clamp(36px,7vw,65px) 'Cormorant Garamond',serif;
   color: var(--cream);
   text-shadow: 0 3px 20px #e8a5bb33;
 }
@@ -174,26 +148,29 @@ button {
   z-index: 4;
 }
 
+/* Внешний контейнер отвечает ТОЛЬКО за плавное парение */
 .envelope-wrap {
   position: relative;
   width: 270px;
   height: 180px;
   transform-style: preserve-3d;
   animation: hover 5s ease-in-out infinite;
-  transition: transform .5s ease;
   cursor: pointer;
 }
 
 @keyframes hover {
-  0%,100% { transform: translateY(0) rotateX(0deg); }
-  50% { transform: translateY(-12px) rotateX(2deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
 }
 
+/* Внутренний контейнер отвечает ТОЛЬКО за 3D-наклон от мыши */
 .envelope {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
   border-radius: 5px;
+  transition: transform .18s ease-out;
+  will-change: transform;
 }
 
 /* Основная бумага */
@@ -203,8 +180,7 @@ button {
   inset: 0;
   border: 1px solid #e9b5c2;
   border-radius: 5px;
-  background:
-    linear-gradient(140deg,#a84c6c,#713047 55%,#4b1d31);
+  background: linear-gradient(140deg,#a84c6c,#713047 55%,#4b1d31);
   box-shadow:
     0 25px 45px #0009,
     inset 0 1px 0 #ffffff44,
@@ -220,16 +196,6 @@ button {
   border-radius: 3px;
   z-index: 2;
   pointer-events: none;
-}
-
-.env-border::after {
-  content: "✦";
-  position: absolute;
-  color: var(--gold-light);
-  font-size: 12px;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%,-50%);
 }
 
 /* Передние грани */
@@ -293,17 +259,13 @@ button {
   border-radius: 50%;
   color: #ffe6d6;
   font-size: 24px;
-
-  background:
-    radial-gradient(circle at 30% 25%,#e89caf,#9d3156 65%,#64203a);
-
+  background: radial-gradient(circle at 30% 25%,#e89caf,#9d3156 65%,#64203a);
   border: 2px solid #dca5a4;
-
   box-shadow:
     0 4px 8px #310e23,
     inset 0 2px 4px #ffffff66,
     inset 0 -3px 5px #4e132e;
-  transition: opacity .5s,transform .5s;
+  transition: opacity .5s, transform .5s;
 }
 
 .open-hint {
@@ -315,6 +277,7 @@ button {
   font: 10px Cinzel,serif;
   letter-spacing: 3px;
   animation: hint 2s infinite;
+  pointer-events: none;
 }
 
 @keyframes hint {
@@ -326,7 +289,7 @@ button {
   opacity: 0;
   transform: translateY(80px) scale(.75);
   pointer-events: none;
-  transition: opacity .7s,transform .8s;
+  transition: opacity .7s, transform .8s;
 }
 
 .envelope-wrap.open .env-flap {
@@ -347,23 +310,16 @@ button {
   color: #6f3448;
   text-align: center;
   cursor: pointer;
-
-  background:
-    linear-gradient(145deg,#fff7f0,#ead3d3);
-
+  background: linear-gradient(145deg,#fff7f0,#ead3d3);
   border: 1px solid #e4c99f;
   box-shadow:
     0 25px 60px #0009,
     inset 0 0 0 5px #f4e5dc,
     inset 0 0 0 6px #d6b77f;
-
   opacity: 0;
   pointer-events: none;
   transform: translateY(80px) rotateX(-15deg) scale(.8);
-
-  transition:
-    opacity .9s,
-    transform 1s cubic-bezier(.16,1,.3,1);
+  transition: opacity .9s, transform 1s cubic-bezier(.16,1,.3,1);
   z-index: 8;
 }
 
@@ -438,11 +394,10 @@ button {
   inset: 0;
   z-index: 20;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at center,#502139,#100810 75%);
+  background: radial-gradient(ellipse at center,#502139,#100810 75%);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 1.3s,visibility 1.3s;
+  transition: opacity 1.3s, visibility 1.3s;
 }
 
 .love-world.active {
@@ -455,6 +410,7 @@ button {
   inset: 17px;
   border: 1px solid #d7b77a55;
   pointer-events: none;
+  z-index: 8;
 }
 
 .world-frame::after {
@@ -468,10 +424,10 @@ button {
 
 .world-header {
   position: absolute;
-  top: 9%;
+  top: 8%;
   width: 100%;
   text-align: center;
-  z-index: 5;
+  z-index: 7;
   padding: 0 15px;
 }
 
@@ -483,8 +439,7 @@ button {
 }
 
 .world-header h2 {
-  font: italic 500 clamp(38px,8vw,68px)
-       'Cormorant Garamond',serif;
+  font: italic 500 clamp(38px,8vw,68px) 'Cormorant Garamond',serif;
   color: #ffe4e9;
   text-shadow: 0 2px 20px #e58ca344;
 }
@@ -500,44 +455,55 @@ button {
 
 .marquee {
   position: absolute;
-  width: 200%;
-  left: -50%;
-  top: 32%;
-  transform: rotate(-12deg);
+  width: 160vw;
+  left: -30vw;
+  top: 50%;
+  transform: translateY(-50%) rotate(-12deg);
   display: flex;
   flex-direction: column;
   gap: 28px;
+  z-index: 2;
+  opacity: .55;
+  pointer-events: none;
 }
 
 .marquee-row {
   display: flex;
-  gap: 25px;
   width: max-content;
-  animation: scroll 45s linear infinite;
   will-change: transform;
+  animation: scroll-left 35s linear infinite;
 }
 
 .marquee-row.reverse {
-  animation-direction: reverse;
-  animation-duration: 53s;
+  animation: scroll-right 42s linear infinite;
 }
 
-.marquee-row span {
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 35px;
+  padding-right: 35px;
+}
+
+.marquee-track span {
   white-space: nowrap;
-  font: italic 500 clamp(28px,5vw,53px)
-       'Cormorant Garamond',serif;
+  font: italic 500 clamp(28px,5vw,53px) 'Cormorant Garamond',serif;
   color: #edb1c5;
   text-shadow: 0 0 12px #e98da733;
-  opacity: .6;
 }
 
-.marquee-row span:nth-child(2n) {
+.marquee-track span:nth-child(2n) {
   color: #e6c28d;
 }
 
-@keyframes scroll {
-  from { transform: translate3d(0,0,0); }
-  to { transform: translate3d(-50%,0,0); }
+@keyframes scroll-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes scroll-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 /* Центральный 3D акцент */
@@ -547,22 +513,30 @@ button {
   top: 50%;
   left: 50%;
   width: 100%;
+  padding: 0 20px;
   transform: translate(-50%,-50%);
   text-align: center;
   z-index: 6;
   pointer-events: none;
 }
 
+.center-love::before {
+  content: "";
+  position: absolute;
+  inset: -40px 0;
+  background: radial-gradient(ellipse at center, rgba(35, 11, 26, 0.72) 0%, transparent 70%);
+  z-index: -1;
+}
+
 .center-love .caption {
   font: 10px Cinzel,serif;
   color: var(--gold);
   letter-spacing: 4px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .center-love .big {
-  font: italic 600 clamp(44px,10vw,100px)
-       'Cormorant Garamond',serif;
+  font: italic 600 clamp(44px,10vw,100px) 'Cormorant Garamond',serif;
   color: #fff0ed;
   -webkit-text-stroke: .5px #f4c4cb;
   text-shadow:
@@ -581,7 +555,7 @@ button {
 
 .signature {
   position: absolute;
-  bottom: 10%;
+  bottom: 9%;
   width: 100%;
   text-align: center;
   z-index: 7;
@@ -595,8 +569,7 @@ button {
 }
 
 .signature p {
-  font: italic 500 clamp(25px,5vw,37px)
-       'Cormorant Garamond',serif;
+  font: italic 500 clamp(25px,5vw,37px) 'Cormorant Garamond',serif;
   color: #f5cbd6;
   text-shadow: 0 0 20px #ee91b155;
 }
@@ -616,13 +589,6 @@ button {
   .stage { transform: scale(.8); }
   .world-header { top: 4%; }
   .signature { bottom: 4%; }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-  }
 }
 </style>
 </head>
@@ -650,7 +616,7 @@ button {
 
     <div class="envelope-wrap" id="envelope">
 
-      <div class="envelope">
+      <div class="envelope" id="envelopeTilt">
         <div class="env-base"></div>
         <div class="env-border"></div>
         <div class="env-left"></div>
@@ -711,47 +677,63 @@ button {
   <div class="marquee">
 
     <div class="marquee-row">
-      <span>Я люблю тебя ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Я люблю тебя ♥</span>
+      <div class="marquee-track">
+        <span>Я люблю тебя ♥</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Я люблю тебя ♥</span>
+      </div>
+      <div class="marquee-track" aria-hidden="true">
+        <span>Я люблю тебя ♥</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Я люблю тебя ♥</span>
+      </div>
     </div>
 
     <div class="marquee-row reverse">
-      <span>Ты моё счастье ♡</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Ты моё счастье ♡</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Ты моё счастье ♡</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Ты моё счастье ♡</span>
-      <span>Я люблю тебя ♥</span>
+      <div class="marquee-track">
+        <span>Ты моё счастье ♡</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Ты моё счастье ♡</span>
+        <span>Я люблю тебя ♥</span>
+      </div>
+      <div class="marquee-track" aria-hidden="true">
+        <span>Ты моё счастье ♡</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Ты моё счастье ♡</span>
+        <span>Я люблю тебя ♥</span>
+      </div>
     </div>
 
     <div class="marquee-row">
-      <span>Навсегда и даже больше ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Навсегда и даже больше ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Навсегда и даже больше ♥</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Навсегда и даже больше ♥</span>
-      <span>Я люблю тебя ♥</span>
+      <div class="marquee-track">
+        <span>Навсегда и даже больше ♥</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Навсегда и даже больше ♥</span>
+        <span>Я люблю тебя ♥</span>
+      </div>
+      <div class="marquee-track" aria-hidden="true">
+        <span>Навсегда и даже больше ♥</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Навсегда и даже больше ♥</span>
+        <span>Я люблю тебя ♥</span>
+      </div>
     </div>
 
     <div class="marquee-row reverse">
-      <span>Ты моё счастье ♡</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Ты моё счастье ♡</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Ты моё счастье ♡</span>
-      <span>Я люблю тебя ♥</span>
-      <span>Ты моё счастье ♡</span>
-      <span>Я люблю тебя ♥</span>
+      <div class="marquee-track">
+        <span>Ты моё счастье ♡</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Ты моё счастье ♡</span>
+        <span>Я люблю тебя ♥</span>
+      </div>
+      <div class="marquee-track" aria-hidden="true">
+        <span>Ты моё счастье ♡</span>
+        <span>Я люблю тебя ♥</span>
+        <span>Ты моё счастье ♡</span>
+        <span>Я люблю тебя ♥</span>
+      </div>
     </div>
 
   </div>
@@ -771,6 +753,7 @@ button {
 
 <script>
 const envelope = document.getElementById('envelope');
+const envelopeTilt = document.getElementById('envelopeTilt');
 const letter = document.getElementById('letter');
 const world = document.getElementById('world');
 
@@ -783,6 +766,7 @@ function openEnvelope() {
   if (opened) return;
   opened = true;
 
+  envelopeTilt.style.transform = '';
   envelope.classList.add('open');
 
   setTimeout(() => {
@@ -802,26 +786,24 @@ function openLetter() {
 envelope.addEventListener('click', openEnvelope);
 letter.addEventListener('click', openLetter);
 
-// Небольшой 3D-наклон на компьютере.
-// На телефонах отключён.
+// Плавный 3D-наклон на компьютере (не конфликтует с анимацией парения)
 
 if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const stage = document.querySelector('.stage');
-  const card = document.querySelector('.envelope-wrap');
 
   stage.addEventListener('pointermove', e => {
     if (opened) return;
 
     const r = stage.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - .5;
-    const y = (e.clientY - r.top) / r.height - .5;
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
 
-    card.style.transform =
-      `rotateY(${x * 12}deg) rotateX(${-y * 10}deg)`;
+    envelopeTilt.style.transform =
+      `rotateY(${x * 16}deg) rotateX(${-y * 12}deg)`;
   });
 
   stage.addEventListener('pointerleave', () => {
-    if (!opened) card.style.transform = '';
+    if (!opened) envelopeTilt.style.transform = '';
   });
 }
 </script>
