@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Для Великолепия</title>
+  <meta property="og:title" content="Для Великолепия" />
+  <meta property="og:description" content="Особое письмо — нажми, чтобы открыть." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-1: #1a0710;
+      --bg-2: #2d0b1a;
+      --bg-3: #12040b;
+      --gold: #f5d0a9;
+      --gold-soft: rgba(245, 208, 169, 0.35);
+      --rose: #ff4d79;
+      --rose-deep: #b81d4e;
+      --cream: #fff6f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: radial-gradient(circle at 50% 35%, var(--bg-2) 0%, var(--bg-1) 52%, var(--bg-3) 100%);
+      color: var(--cream);
+      user-select: none;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .marquee-layer {
+      position: fixed;
+      inset: -15% -10%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 20px;
+      transform: rotate(-10deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.8s ease;
+    }
+
+    body.opened .marquee-layer {
+      opacity: 1;
+    }
+
+    .marquee-row {
+      display: flex;
+      width: max-content;
+      white-space: nowrap;
+      will-change: transform;
+      animation: scrollLeft 28s linear infinite;
+    }
+
+    .marquee-row.reverse {
+      animation-name: scrollRight;
+      animation-duration: 32s;
+    }
+
+    .marquee-row span {
+      font-size: clamp(1rem, 2.8vw, 1.5rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(245, 208, 169, 0.16);
+      padding-right: 2.5rem;
+    }
+
+    @keyframes scrollLeft {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
+    }
+
+    @keyframes scrollRight {
+      from { transform: translate3d(-50%, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+
+    .scene {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      perspective: 1100px;
+    }
+
+    .title-top {
+      margin-bottom: 28px;
+      text-align: center;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .title-top .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+
+    .title-top h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      font-weight: 500;
+      color: var(--cream);
+      text-shadow: 0 2px 18px rgba(255, 77, 121, 0.35);
+    }
+
+    body.opened .title-top {
+      opacity: 0;
+      transform: translate3d(0, -18px, 0);
+      pointer-events: none;
+    }
+
+    .envelope-tilt {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.25s ease-out;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(330px, 86vw);
+      height: min(220px, 57vw);
+      cursor: pointer;
+      transform-style: preserve-3d;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #3b0f23, #230815);
+      border: 1px solid var(--gold-soft);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: translateZ(0px);
+    }
+
+    .letter {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 84%;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #fff9f5 0%, #f9e8e1 100%);
+      border: 1px solid rgba(212, 163, 115, 0.55);
+      color: #3a0f22;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 16px;
+      transform: translate3d(0, 0, 6px);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      z-index: 2;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    body.opened .letter {
+      transform: translate3d(0, -108px, 45px) scale(1.06);
+    }
+
+    .heart-3d-stage {
+      width: 54px;
+      height: 54px;
+      margin-bottom: 10px;
+      perspective: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .heart-3d {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      transform-style: preserve-3d;
+      animation: spinHeart 4.5s linear infinite;
+      will-change: transform;
+    }
+
+    .heart-3d .face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      line-height: 1;
+      color: var(--rose);
+      backface-visibility: visible;
+    }
+
+    .heart-3d .face.f1 { transform: translateZ(4px); }
+    .heart-3d .face.f2 { transform: translateZ(0px); color: #e0295c; }
+    .heart-3d .face.f3 { transform: translateZ(-4px); color: #b81d4e; }
+
+    @keyframes spinHeart {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+
+    .letter .for-who {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #a8566d;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .letter .main-msg {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.08rem, 3.6vw, 1.32rem);
+      line-height: 1.35;
+      color: #3a0f22;
+      font-weight: 700;
+    }
+
+    .letter .sub-msg {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #7d3e52;
+    }
+
+    .env-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+      transform: translateZ(14px);
+      border: 1px solid var(--gold-soft);
+      background:
+        linear-gradient(150deg, transparent 49.5%, rgba(245, 208, 169, 0.22) 50%, transparent 50.8%),
+        linear-gradient(210deg, transparent 49.5%, rgba(245, 208, 169, 0.22) 50%, transparent 50.8%),
+        linear-gradient(180deg, rgba(65, 16, 38, 0.15) 0%, #3a0e22 52%, #290918 100%);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform: translateZ(18px) rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(0.32, 0.72, 0, 1);
+      z-index: 4;
+      pointer-events: none;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: linear-gradient(180deg, #541631 0%, #370d20 100%);
+      border-top: 1px solid var(--gold-soft);
+    }
+
+    body.opened .env-flap {
+      transform: translateZ(2px) rotateX(175deg);
+      z-index: 1;
+    }
+
+    .seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) translateZ(26px);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #ff6b91 0%, #c81d4e 60%, #7d0c2d 100%);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cream);
+      font-size: 22px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      z-index: 5;
+      transition: transform 0.4s ease, opacity 0.35s ease;
+    }
+
+    body.opened .seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) translateZ(26px) scale(0.4);
+      pointer-events: none;
+    }
+
+    .hint {
+      margin-top: 24px;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      color: rgba(245, 208, 169, 0.8);
+      text-align: center;
+      transition: opacity 0.4s ease;
+    }
+
+    body.opened .hint {
+      opacity: 0.65;
+      margin-top: 34px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+  <div class="marquee-layer" aria-hidden="true" id="marqueeLayer"></div>
+
+  <main class="scene">
+    <header class="title-top">
+      <div class="eyebrow">Особое письмо</div>
+      <h1>Для Великолепия</h1>
+    </header>
+
+    <div class="envelope-tilt" id="envelopeTilt">
+      <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Открыть письмо для Великолепия">
+        <div class="env-back"></div>
+
+        <article class="letter">
+          <div class="heart-3d-stage" aria-hidden="true">
+            <div class="heart-3d">
+              <div class="face f1">❤</div>
+              <div class="face f2">❤</div>
+              <div class="face f3">❤</div>
+            </div>
+          </div>
+          <div class="for-who">Для Великолепия</div>
+          <div class="main-msg">Я тебя очень сильно люблю</div>
+          <div class="sub-msg">Нажимай в любое место экрана ✨</div>
+        </article>
+
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="seal" aria-hidden="true">♥</div>
+      </div>
+    </div>
+
+    <div class="hint" id="hint">Нажми на конверт, чтобы открыть</div>
+  </main>
+
+  <script>
+    const body = document.body;
+    const envelope = document.getElementById('envelope');
+    const tilt = document.getElementById('envelopeTilt');
+    const hint = document.getElementById('hint');
+    const marqueeLayer = document.getElementById('marqueeLayer');
+
+    const phrase = 'Я тебя очень сильно люблю • Для Великолепия • ';
+    for (let r = 0; r < 9; r++) {
+      const row = document.createElement('div');
+      row.className = 'marquee-row' + (r % 2 ? ' reverse' : '');
+      const text = phrase.repeat(8);
+      const s1 = document.createElement('span');
+      const s2 = document.createElement('span');
+      s1.textContent = text;
+      s2.textContent = text;
+      row.appendChild(s1);
+      row.appendChild(s2);
+      marqueeLayer.appendChild(row);
+    }
+
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+
+    const particles = [];
+    const sparkles = Array.from({ length: 42 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.8 + Math.random() * 1.8,
+      a: Math.random(),
+      s: 0.008 + Math.random() * 0.018
+    }));
+
+    const colors = ['#ff4d79', '#ff85a2', '#f5d0a9', '#e0295c', '#ffd1dc'];
+
+    function drawHeart(x, y, size, color, alpha, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size;
+      ctx.moveTo(0, s * 0.3);
+      ctx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.2, 0, -s * 0.5);
+      ctx.bezierCurveTo(s * 0.5, -s * 1.2, s, -s * 0.4, 0, s * 0.3);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function burst(x, y, count = 26) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 2.2 + Math.random() * 5.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.8,
+          g: 0.09 + Math.random() * 0.05,
+          size: 7 + Math.random() * 10,
+          color: colors[(Math.random() * colors.length) | 0],
+          alpha: 1,
+          life: 0.011 + Math.random() * 0.012,
+          rot: (Math.random() - 0.5) * 0.8,
+          vrot: (Math.random() - 0.5) * 0.06
+        });
+      }
+      if (particles.length > 220) {
+        particles.splice(0, particles.length - 220);
+      }
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = '#f5d0a9';
+      for (let i = 0; i < sparkles.length; i++) {
+        const sp = sparkles[i];
+        sp.a += sp.s;
+        ctx.globalAlpha = 0.2 + Math.abs(Math.sin(sp.a)) * 0.65;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.rot += p.vrot;
+        p.alpha -= p.life;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rot);
+      }
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    let isOpen = false;
+    function toggleEnvelope(e) {
+      e.stopPropagation();
+      isOpen = !isOpen;
+      body.classList.toggle('opened', isOpen);
+      const rect = envelope.getBoundingClientRect();
+      if (isOpen) {
+        hint.textContent = 'Нажми на конверт, чтобы закрыть';
+        burst(rect.left + rect.width / 2, rect.top + rect.height * 0.35, 34);
+      } else {
+        hint.textContent = 'Нажми на конверт, чтобы открыть';
+      }
+    }
+
+    envelope.addEventListener('click', toggleEnvelope);
+    envelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleEnvelope(e);
+      }
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (!isOpen || e.target.closest('#envelope')) return;
+      burst(e.clientX, e.clientY, 20);
+    }, { passive: true });
+
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const rx = ((e.clientY / h) - 0.5) * -14;
+      const ry = ((e.clientX / w) - 0.5) * 18;
+      tilt.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }, { passive: true });
+  </script>
+</body>
+</html>
