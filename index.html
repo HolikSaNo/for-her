@@ -1,388 +1,830 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Для тебя</title>
-  <meta property="og:title" content="Для тебя" />
-  <meta property="og:description" content="Нажми на письмо, чтобы открыть." />
-  <meta property="og:type" content="website" />
-  <style>
-    :root {
-      --bg-top: #fff5f8;
-      --bg-bottom: #fde4ec;
-      --pink: #ff4d7d;
-      --pink-deep: #d9265a;
-      --env-main: #fff9fb;
-      --env-shade: #f7dbe5;
-      --ink: #4a1c2f;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100810">
+<title>Royal Love — For You</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      color: var(--ink);
-      user-select: none;
-    }
+<style>
+:root {
+  --bg: #100810;
+  --wine: #48182c;
+  --wine2: #792c4a;
+  --gold: #d9b779;
+  --gold-light: #f8e4b8;
+  --pink: #efb5c8;
+  --cream: #fff0e8;
+}
 
-    #fx-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-    }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    .marquee-bg {
-      position: fixed;
-      inset: -20% -15%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      transform: rotate(-12deg);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 1;
-      transition: opacity 0.8s ease;
-    }
+body {
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+  color: white;
+  font-family: 'Manrope', sans-serif;
+}
 
-    body.opened .marquee-bg {
-      opacity: 1;
-    }
+button {
+  font: inherit;
+}
 
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      white-space: nowrap;
-      will-change: transform;
-      animation: marqueeLeft 26s linear infinite;
-    }
+.scene {
+  min-height: 100svh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
 
-    .marquee-track.alt {
-      animation-name: marqueeRight;
-      animation-duration: 30s;
-    }
+  background:
+    radial-gradient(ellipse at 50% 45%, #512238 0%, transparent 48%),
+    radial-gradient(ellipse at 15% 90%, #291020, transparent 55%),
+    #100810;
+}
 
-    .marquee-track span {
-      font-size: clamp(1.1rem, 3vw, 1.7rem);
-      font-weight: 700;
-      color: rgba(217, 38, 90, 0.14);
-      padding-right: 2rem;
-    }
+/* Текстура и оформление фона */
 
-    @keyframes marqueeLeft {
-      from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(-50%, 0, 0); }
-    }
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid #c9a66b44;
+  pointer-events: none;
+  z-index: 2;
+}
 
-    @keyframes marqueeRight {
-      from { transform: translate3d(-50%, 0, 0); }
-      to { transform: translate3d(0, 0, 0); }
-    }
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 23px;
+  border: 1px solid #c9a66b18;
+  pointer-events: none;
+  z-index: 2;
+}
 
-    .stage {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+.ambient {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: #a63c69;
+  opacity: .12;
+  filter: blur(90px);
+  pointer-events: none;
+}
 
-    .envelope {
-      position: relative;
-      width: min(330px, 86vw);
-      height: min(215px, 56vw);
-      cursor: pointer;
-      transition: transform 0.35s ease;
-    }
+.corner {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  border-color: var(--gold);
+  opacity: .65;
+  z-index: 3;
+}
 
-    .envelope:active {
-      transform: scale(0.97);
-    }
+.corner.tl {
+  top: 30px;
+  left: 30px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
 
-    .env-back {
-      position: absolute;
-      inset: 0;
-      border-radius: 16px;
-      background: #f3cddb;
-      box-shadow: 0 18px 40px rgba(217, 38, 90, 0.18);
-    }
+.corner.tr {
+  top: 30px;
+  right: 30px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
 
-    .paper {
-      position: absolute;
-      left: 6%;
-      right: 6%;
-      bottom: 8%;
-      height: 82%;
-      border-radius: 14px;
-      background: #ffffff;
-      box-shadow: 0 8px 24px rgba(74, 28, 47, 0.12);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      text-align: center;
-      z-index: 2;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+.corner.bl {
+  bottom: 30px;
+  left: 30px;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
 
-    body.opened .paper {
-      transform: translate3d(0, -102px, 0) scale(1.05);
-    }
+.corner.br {
+  bottom: 30px;
+  right: 30px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
 
-    .paper .heart-icon {
-      font-size: 36px;
-      line-height: 1;
-      margin-bottom: 10px;
-      animation: pulse 1.3s ease-in-out infinite;
-    }
+/* Верхний заголовок */
 
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.16); }
-    }
+.intro {
+  position: absolute;
+  top: 9%;
+  width: 100%;
+  text-align: center;
+  z-index: 3;
+  padding: 0 20px;
+  animation: reveal 1.5s ease both;
+}
 
-    .paper .love-text {
-      font-size: clamp(1.15rem, 4.2vw, 1.45rem);
-      font-weight: 800;
-      color: var(--pink-deep);
-      line-height: 1.25;
-    }
+.intro .label {
+  font: 10px 'Cinzel', serif;
+  letter-spacing: 5px;
+  color: var(--gold);
+  margin-bottom: 17px;
+}
 
-    .paper .tap-tip {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: #9e6b80;
-    }
+.intro h1 {
+  font: italic 500 clamp(36px,7vw,65px)
+        'Cormorant Garamond',serif;
+  color: var(--cream);
+  text-shadow: 0 3px 20px #e8a5bb33;
+}
 
-    .env-pocket {
-      position: absolute;
-      inset: 0;
-      border-radius: 16px;
-      z-index: 3;
-      pointer-events: none;
-      overflow: hidden;
-      background:
-        linear-gradient(148deg, transparent 49.5%, rgba(255, 255, 255, 0.7) 50%, transparent 50.6%),
-        linear-gradient(212deg, transparent 49.5%, rgba(255, 255, 255, 0.7) 50%, transparent 50.6%),
-        linear-gradient(180deg, rgba(255, 249, 251, 0.35) 0%, var(--env-main) 55%, var(--env-shade) 100%);
-    }
+.intro p {
+  font: 10px Manrope,sans-serif;
+  color: #d1adbb;
+  letter-spacing: 2px;
+  margin-top: 12px;
+}
 
-    .env-lid {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 58%;
-      transform-origin: top center;
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-      background: linear-gradient(180deg, #ffe9f0 0%, #f9cadb 100%);
-      z-index: 4;
-      pointer-events: none;
-      transition: transform 0.65s cubic-bezier(0.32, 0.72, 0, 1);
-    }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-    body.opened .env-lid {
-      transform: rotateX(180deg);
-      z-index: 1;
-    }
+/* 3D пространство */
 
-    .wax-seal {
-      position: absolute;
-      top: 53%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ff7597, var(--pink-deep));
-      color: #fff;
-      font-size: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 18px rgba(217, 38, 90, 0.35);
-      z-index: 5;
-      transition: opacity 0.35s ease, transform 0.4s ease;
-    }
+.stage {
+  width: 320px;
+  height: 260px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  margin-top: 70px;
+  z-index: 4;
+}
 
-    body.opened .wax-seal {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.3);
-      pointer-events: none;
-    }
+.envelope-wrap {
+  position: relative;
+  width: 270px;
+  height: 180px;
+  transform-style: preserve-3d;
+  animation: hover 5s ease-in-out infinite;
+  transition: transform .5s ease;
+  cursor: pointer;
+}
 
-    .caption {
-      margin-top: 26px;
-      font-size: 0.92rem;
-      color: #8c4a64;
-      text-align: center;
-    }
-  </style>
+@keyframes hover {
+  0%,100% { transform: translateY(0) rotateX(0deg); }
+  50% { transform: translateY(-12px) rotateX(2deg); }
+}
+
+.envelope {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  border-radius: 5px;
+}
+
+/* Основная бумага */
+
+.env-base {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #e9b5c2;
+  border-radius: 5px;
+  background:
+    linear-gradient(140deg,#a84c6c,#713047 55%,#4b1d31);
+  box-shadow:
+    0 25px 45px #0009,
+    inset 0 1px 0 #ffffff44,
+    inset 0 -8px 15px #300d20;
+}
+
+/* Золотой контур */
+
+.env-border {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #dfbd805e;
+  border-radius: 3px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.env-border::after {
+  content: "✦";
+  position: absolute;
+  color: var(--gold-light);
+  font-size: 12px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+}
+
+/* Передние грани */
+
+.env-left,
+.env-right,
+.env-bottom {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.env-left {
+  background: linear-gradient(40deg,#713047,#b96885);
+  clip-path: polygon(0 0,50% 60%,0 100%);
+}
+
+.env-right {
+  background: linear-gradient(-40deg,#542039,#a75270);
+  clip-path: polygon(100% 0,50% 60%,100% 100%);
+}
+
+.env-bottom {
+  background: linear-gradient(0deg,#512039,#a95675);
+  clip-path: polygon(0 100%,50% 43%,100% 100%);
+}
+
+/* Верхний клапан */
+
+.env-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(145deg,#e2a4b8,#9c4565);
+  clip-path: polygon(0 0,100% 0,50% 65%);
+  transform-origin: top;
+  transition: transform 1s cubic-bezier(.2,.8,.2,1);
+  backface-visibility: hidden;
+}
+
+.env-flap::after {
+  content: "";
+  position: absolute;
+  inset: 5px 10px 0;
+  border-top: 1px solid #f5d6b5;
+  opacity: .7;
+}
+
+/* Восковая печать */
+
+.seal {
+  position: absolute;
+  z-index: 7;
+  top: 53%;
+  left: 50%;
+  width: 53px;
+  height: 53px;
+  transform: translate(-50%,-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffe6d6;
+  font-size: 24px;
+
+  background:
+    radial-gradient(circle at 30% 25%,#e89caf,#9d3156 65%,#64203a);
+
+  border: 2px solid #dca5a4;
+
+  box-shadow:
+    0 4px 8px #310e23,
+    inset 0 2px 4px #ffffff66,
+    inset 0 -3px 5px #4e132e;
+  transition: opacity .5s,transform .5s;
+}
+
+.open-hint {
+  position: absolute;
+  width: 100%;
+  top: 205px;
+  text-align: center;
+  color: var(--gold);
+  font: 10px Cinzel,serif;
+  letter-spacing: 3px;
+  animation: hint 2s infinite;
+}
+
+@keyframes hint {
+  50% { opacity: .4; }
+}
+
+.envelope-wrap.open {
+  animation: none;
+  opacity: 0;
+  transform: translateY(80px) scale(.75);
+  pointer-events: none;
+  transition: opacity .7s,transform .8s;
+}
+
+.envelope-wrap.open .env-flap {
+  transform: rotateX(180deg);
+}
+
+.envelope-wrap.open .seal {
+  opacity: 0;
+}
+
+/* Письмо */
+
+.letter {
+  position: absolute;
+  width: min(345px,86vw);
+  min-height: 300px;
+  padding: 35px 28px;
+  color: #6f3448;
+  text-align: center;
+  cursor: pointer;
+
+  background:
+    linear-gradient(145deg,#fff7f0,#ead3d3);
+
+  border: 1px solid #e4c99f;
+  box-shadow:
+    0 25px 60px #0009,
+    inset 0 0 0 5px #f4e5dc,
+    inset 0 0 0 6px #d6b77f;
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(80px) rotateX(-15deg) scale(.8);
+
+  transition:
+    opacity .9s,
+    transform 1s cubic-bezier(.16,1,.3,1);
+  z-index: 8;
+}
+
+.letter::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border: 1px solid #c6a26d;
+  pointer-events: none;
+}
+
+.letter::after {
+  content: "✧";
+  position: absolute;
+  top: 10px;
+  right: 17px;
+  color: #b38b55;
+  font-size: 18px;
+}
+
+.letter.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) rotateX(0) scale(1);
+}
+
+.letter-label {
+  font: 10px Cinzel,serif;
+  letter-spacing: 3px;
+  color: #a47b6c;
+}
+
+.letter h2 {
+  font: italic 500 42px 'Cormorant Garamond',serif;
+  margin: 22px 0;
+  color: #8b405b;
+}
+
+.letter-message {
+  font: italic 20px 'Cormorant Garamond',serif;
+  line-height: 1.5;
+}
+
+.letter-line {
+  height: 1px;
+  width: 50px;
+  background: #b99b70;
+  margin: 23px auto;
+}
+
+.letter-action {
+  font: 9px Cinzel,serif;
+  letter-spacing: 2px;
+  color: #a47b6c;
+}
+
+.letter-heart {
+  margin-top: 12px;
+  color: #a83e60;
+  font-size: 23px;
+  animation: beat 1.5s infinite;
+}
+
+@keyframes beat {
+  50% { transform: scale(1.2); }
+}
+
+/* Финальная сцена */
+
+.love-world {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center,#502139,#100810 75%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.3s,visibility 1.3s;
+}
+
+.love-world.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.world-frame {
+  position: absolute;
+  inset: 17px;
+  border: 1px solid #d7b77a55;
+  pointer-events: none;
+}
+
+.world-frame::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #d7b77a22;
+}
+
+/* Заголовок */
+
+.world-header {
+  position: absolute;
+  top: 9%;
+  width: 100%;
+  text-align: center;
+  z-index: 5;
+  padding: 0 15px;
+}
+
+.world-header .label {
+  font: 10px Cinzel,serif;
+  letter-spacing: 4px;
+  color: var(--gold);
+  margin-bottom: 15px;
+}
+
+.world-header h2 {
+  font: italic 500 clamp(38px,8vw,68px)
+       'Cormorant Garamond',serif;
+  color: #ffe4e9;
+  text-shadow: 0 2px 20px #e58ca344;
+}
+
+.world-header p {
+  font: 10px Manrope,sans-serif;
+  letter-spacing: 2px;
+  color: #d1adbb;
+  margin-top: 12px;
+}
+
+/* Бегущие строки */
+
+.marquee {
+  position: absolute;
+  width: 200%;
+  left: -50%;
+  top: 32%;
+  transform: rotate(-12deg);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.marquee-row {
+  display: flex;
+  gap: 25px;
+  width: max-content;
+  animation: scroll 45s linear infinite;
+  will-change: transform;
+}
+
+.marquee-row.reverse {
+  animation-direction: reverse;
+  animation-duration: 53s;
+}
+
+.marquee-row span {
+  white-space: nowrap;
+  font: italic 500 clamp(28px,5vw,53px)
+       'Cormorant Garamond',serif;
+  color: #edb1c5;
+  text-shadow: 0 0 12px #e98da733;
+  opacity: .6;
+}
+
+.marquee-row span:nth-child(2n) {
+  color: #e6c28d;
+}
+
+@keyframes scroll {
+  from { transform: translate3d(0,0,0); }
+  to { transform: translate3d(-50%,0,0); }
+}
+
+/* Центральный 3D акцент */
+
+.center-love {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.center-love .caption {
+  font: 10px Cinzel,serif;
+  color: var(--gold);
+  letter-spacing: 4px;
+  margin-bottom: 20px;
+}
+
+.center-love .big {
+  font: italic 600 clamp(44px,10vw,100px)
+       'Cormorant Garamond',serif;
+  color: #fff0ed;
+  -webkit-text-stroke: .5px #f4c4cb;
+  text-shadow:
+    0 2px 0 #b16b7e,
+    0 4px 0 #753a50,
+    0 7px 12px #0009,
+    0 0 35px #ee91b177;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% { transform: scale(1.04); }
+}
+
+/* Финальная подпись */
+
+.signature {
+  position: absolute;
+  bottom: 10%;
+  width: 100%;
+  text-align: center;
+  z-index: 7;
+}
+
+.signature-line {
+  width: 90px;
+  height: 1px;
+  margin: 0 auto 17px;
+  background: linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+
+.signature p {
+  font: italic 500 clamp(25px,5vw,37px)
+       'Cormorant Garamond',serif;
+  color: #f5cbd6;
+  text-shadow: 0 0 20px #ee91b155;
+}
+
+.signature small {
+  display: block;
+  margin-top: 12px;
+  font: 9px Cinzel,serif;
+  color: #c4a5b2;
+  letter-spacing: 3px;
+}
+
+/* Адаптация */
+
+@media(max-height:650px) {
+  .intro { top: 3%; }
+  .stage { transform: scale(.8); }
+  .world-header { top: 4%; }
+  .signature { bottom: 4%; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
 </head>
+
 <body>
-  <canvas id="fx-canvas"></canvas>
-  <div class="marquee-bg" id="marqueeBg" aria-hidden="true"></div>
+
+<div class="scene">
+
+  <div class="ambient"></div>
+
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+
+  <header class="intro">
+    <div class="label">✦ A SPECIAL MESSAGE ✦</div>
+    <h1>My dearest love</h1>
+    <p>Создано с любовью. Только для тебя.</p>
+  </header>
 
   <main class="stage">
-    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Открыть письмо">
-      <div class="env-back"></div>
-      <div class="paper">
-        <div class="heart-icon">💖</div>
-        <div class="love-text">Я тебя очень сильно люблю</div>
-        <div class="tap-tip">Нажимай на экран — будет ещё сердечек</div>
+
+    <!-- 1. 3D КОНВЕРТ -->
+
+    <div class="envelope-wrap" id="envelope">
+
+      <div class="envelope">
+        <div class="env-base"></div>
+        <div class="env-border"></div>
+        <div class="env-left"></div>
+        <div class="env-right"></div>
+        <div class="env-bottom"></div>
+        <div class="env-flap"></div>
+        <div class="seal">♥</div>
       </div>
-      <div class="env-pocket"></div>
-      <div class="env-lid"></div>
-      <div class="wax-seal">♥</div>
+
+      <div class="open-hint">OPEN MY HEART · ✦</div>
+
     </div>
-    <div class="caption" id="caption">Нажми на письмо, чтобы открыть</div>
+
+    <!-- 2. ОБЪЁМНОЕ ПИСЬМО -->
+
+    <div class="letter" id="letter">
+
+      <div class="letter-label">
+        ✧ TO MY FAVORITE PERSON ✧
+      </div>
+
+      <h2>Моё счастье...</h2>
+
+      <div class="letter-message">
+        Знаешь, иногда даже тысячи слов
+        не способны описать то,
+        насколько ты дорога мне.
+        <br><br>
+        Но я всё равно попробую...
+      </div>
+
+      <div class="letter-line"></div>
+
+      <div class="letter-action">
+        OPEN THE NEXT PAGE
+      </div>
+
+      <div class="letter-heart">♥</div>
+
+    </div>
+
   </main>
 
-  <script>
-    const body = document.body;
-    const envelope = document.getElementById('envelope');
-    const caption = document.getElementById('caption');
-    const marqueeBg = document.getElementById('marqueeBg');
+</div>
 
-    const phrase = 'Я тебя очень сильно люблю • ';
-    for (let i = 0; i < 10; i++) {
-      const track = document.createElement('div');
-      track.className = 'marquee-track' + (i % 2 ? ' alt' : '');
-      const text = phrase.repeat(8);
-      const a = document.createElement('span');
-      const b = document.createElement('span');
-      a.textContent = text;
-      b.textContent = text;
-      track.append(a, b);
-      marqueeBg.appendChild(track);
-    }
+<!-- 3. БЕСКОНЕЧНОЕ ПРИЗНАНИЕ -->
 
-    const canvas = document.getElementById('fx-canvas');
-    const ctx = canvas.getContext('2d', { alpha: true });
-    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+<section class="love-world" id="world">
 
-    function resize() {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resize, { passive: true });
-    resize();
+  <div class="world-frame"></div>
 
-    const hearts = [];
-    const sparkles = Array.from({ length: 36 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 1 + Math.random() * 2,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.02 + Math.random() * 0.03
-    }));
+  <header class="world-header">
+    <div class="label">✧ FOREVER & ALWAYS ✧</div>
+    <h2>My one and only</h2>
+    <p>Если бы любовь можно было измерить словами...</p>
+  </header>
 
-    const palette = ['#ff4d7d', '#ff7597', '#ff9ebb', '#e0295c', '#ffb3c6'];
+  <div class="marquee">
 
-    function drawHeart(x, y, s, color, alpha, rot) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(0, s * 0.35);
-      ctx.bezierCurveTo(-s, -s * 0.35, -s * 0.5, -s * 1.15, 0, -s * 0.45);
-      ctx.bezierCurveTo(s * 0.5, -s * 1.15, s, -s * 0.35, 0, s * 0.35);
-      ctx.fill();
-      ctx.restore();
-    }
+    <div class="marquee-row">
+      <span>Я люблю тебя ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Я люблю тебя ♥</span>
+    </div>
 
-    function spawnHearts(x, y, count = 26) {
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = 2 + Math.random() * 5;
-        hearts.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2.2,
-          g: 0.08 + Math.random() * 0.04,
-          size: 8 + Math.random() * 10,
-          color: palette[(Math.random() * palette.length) | 0],
-          alpha: 1,
-          fade: 0.011 + Math.random() * 0.012,
-          rot: (Math.random() - 0.5) * 0.7,
-          vrot: (Math.random() - 0.5) * 0.07
-        });
-      }
-      if (hearts.length > 220) hearts.splice(0, hearts.length - 220);
-    }
+    <div class="marquee-row reverse">
+      <span>Ты моё счастье ♡</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Ты моё счастье ♡</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Ты моё счастье ♡</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Ты моё счастье ♡</span>
+      <span>Я люблю тебя ♥</span>
+    </div>
 
-    function loop() {
-      ctx.clearRect(0, 0, w, h);
+    <div class="marquee-row">
+      <span>Навсегда и даже больше ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Навсегда и даже больше ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Навсегда и даже больше ♥</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Навсегда и даже больше ♥</span>
+      <span>Я люблю тебя ♥</span>
+    </div>
 
-      ctx.fillStyle = '#ff85a8';
-      for (let i = 0; i < sparkles.length; i++) {
-        const sp = sparkles[i];
-        sp.phase += sp.speed;
-        ctx.globalAlpha = 0.15 + Math.abs(Math.sin(sp.phase)) * 0.5;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
+    <div class="marquee-row reverse">
+      <span>Ты моё счастье ♡</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Ты моё счастье ♡</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Ты моё счастье ♡</span>
+      <span>Я люблю тебя ♥</span>
+      <span>Ты моё счастье ♡</span>
+      <span>Я люблю тебя ♥</span>
+    </div>
 
-      for (let i = hearts.length - 1; i >= 0; i--) {
-        const p = hearts[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.g;
-        p.rot += p.vrot;
-        p.alpha -= p.fade;
-        if (p.alpha <= 0) {
-          hearts.splice(i, 1);
-          continue;
-        }
-        drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rot);
-      }
+  </div>
 
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
+  <div class="center-love">
+    <div class="caption">✦ MORE THAN WORDS ✦</div>
+    <div class="big">Я люблю тебя</div>
+  </div>
 
-    let isOpen = false;
-    envelope.addEventListener('click', (e) => {
-      e.stopPropagation();
-      isOpen = !isOpen;
-      body.classList.toggle('opened', isOpen);
-      const r = envelope.getBoundingClientRect();
-      if (isOpen) {
-        caption.textContent = 'Нажми на конверт, чтобы закрыть';
-        spawnHearts(r.left + r.width / 2, r.top + r.height * 0.4, 36);
-      } else {
-        caption.textContent = 'Нажми на письмо, чтобы открыть';
-      }
-    });
+  <footer class="signature">
+    <div class="signature-line"></div>
+    <p>Для моего великолепия ♥</p>
+    <small>WITH ALL MY HEART · ETERNALLY</small>
+  </footer>
 
-    document.addEventListener('pointerdown', (e) => {
-      if (!isOpen || e.target.closest('#envelope')) return;
-      spawnHearts(e.clientX, e.clientY, 20);
-    }, { passive: true });
-  </script>
+</section>
+
+<script>
+const envelope = document.getElementById('envelope');
+const letter = document.getElementById('letter');
+const world = document.getElementById('world');
+
+let opened = false;
+let finished = false;
+
+// Открытие конверта
+
+function openEnvelope() {
+  if (opened) return;
+  opened = true;
+
+  envelope.classList.add('open');
+
+  setTimeout(() => {
+    letter.classList.add('show');
+  }, 550);
+}
+
+// Открытие письма
+
+function openLetter() {
+  if (!opened || finished) return;
+  finished = true;
+
+  world.classList.add('active');
+}
+
+envelope.addEventListener('click', openEnvelope);
+letter.addEventListener('click', openLetter);
+
+// Небольшой 3D-наклон на компьютере.
+// На телефонах отключён.
+
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const stage = document.querySelector('.stage');
+  const card = document.querySelector('.envelope-wrap');
+
+  stage.addEventListener('pointermove', e => {
+    if (opened) return;
+
+    const r = stage.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5;
+    const y = (e.clientY - r.top) / r.height - .5;
+
+    card.style.transform =
+      `rotateY(${x * 12}deg) rotateX(${-y * 10}deg)`;
+  });
+
+  stage.addEventListener('pointerleave', () => {
+    if (!opened) card.style.transform = '';
+  });
+}
+</script>
+
 </body>
 </html>
